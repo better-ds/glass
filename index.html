@@ -65,9 +65,10 @@ body.circles #cv{cursor:crosshair}
 #origChip{display:none}
 .mobonly{display:none}
 @media (pointer:coarse){.otog{display:none}#origChip:not([hidden]){display:inline-flex}.mobonly{display:block}}
-.welcome{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(0,0,0,.08);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.welcome{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.08);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
 .wcard{width:min(244px,calc(100% - 48px));padding:14px 10px 10px;border-radius:26px;background:rgba(20,20,20,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;gap:8px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.14)}
 .wcard b{font-weight:500;font-size:14px;padding:2px 0 4px}
+.wnote{margin:0;max-width:min(244px,calc(100% - 48px));padding:8px 14px;border-radius:16px;background:rgba(20,20,20,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12.5px;line-height:1.4;text-align:center;color:rgba(255,255,255,.88)}
 .wrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wcard .pill{height:40px;background:rgba(0,0,0,.3);font-size:13px;width:100%}
 .wcard .pill svg{width:16px;height:16px}
@@ -116,6 +117,7 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
     <div class="wrow"><button class="pill" data-src="camera">Camera</button><button class="pill" data-src="gradient">Gradient</button></div>
     <label class="pill" for="file" id="wfile"><svg viewBox="0 0 16 16"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 11v3h12v-3"/></svg>Image or video</label>
    </div>
+   <p class="wnote" id="wnote" hidden>This site saves your settings and presets in your browser, so they're here next time.</p>
   </div>
   <div class="camfb" id="camfb" hidden>
    <b>Camera</b>
@@ -166,6 +168,16 @@ details:not([open]) summary::after{transform:rotate(-45deg)}
 .chips button{height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--chip);cursor:pointer;white-space:nowrap}
 .chips button:hover{filter:brightness(1.15)}
 .chips button.on{background:var(--on)}
+.uchip{display:inline-flex;align-items:center;height:34px;border-radius:999px;background:var(--chip);white-space:nowrap;max-width:100%}
+.uchip.on{background:var(--on)}
+.chips .uchip button{height:100%;min-height:0;background:none;border-radius:0;padding:0 4px 0 14px;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.chips .uchip button.x{padding:0 12px 0 6px;color:var(--dim);display:grid;place-items:center}
+.chips .uchip button.x svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.chips .uchip button.x.arm{color:#ff6b61;font-size:13px}
+.chips .uchip button:hover{filter:none;color:#fff}
+.savebox{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
+.savebox input{flex:1 1 160px;min-width:0;height:34px;border:0;border-radius:999px;background:var(--field);padding:0 14px;color:#fff;outline:none}
+.savebox input:focus{box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}
 .seg{display:grid;gap:6px;padding:0 16px 8px}
 .seg.pills{display:flex;flex-wrap:wrap;gap:8px}
 .seg.pills button,.seg.pills label{border-radius:17px;padding:0 14px;height:34px}
@@ -178,7 +190,7 @@ details:not([open]) summary::after{transform:rotate(-45deg)}
 .seg.pal button{height:42px;display:grid;align-content:center;gap:5px;padding:0 14px}
 .seg.pal button i{display:block;height:4px;border-radius:2px}
 .seg button{border:0;border-radius:999px;background:var(--chip);cursor:pointer;height:34px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.88)}
-.seg.ic button{height:56px;display:grid;place-items:center;gap:2px;padding:7px 2px 5px;font-size:12.5px}
+.seg.ic button{height:56px;display:grid;place-items:center;gap:2px;padding:7px 2px 5px;font-size:12.5px;border-radius:10px}
 .seg button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3}
 .seg button:hover{filter:brightness(1.15)}
 .seg button[aria-pressed=true]{background:var(--on);color:#fff}
@@ -236,11 +248,13 @@ body.recfree #recstop{display:none}
  .row.drag input[type=range]::-webkit-slider-thumb{transform:scale(1.18)}
  .row.drag .lab{color:#fff}
  .val,select,#pasteTa{font-size:16px}
- .btn,.openb,.chips button,.seg button,.seg.pills label,.dirs button,select,.pill.sm{height:40px;min-height:40px;border-radius:999px}
+ .btn,.openb,.chips button,.seg button,.seg.pills label,.dirs button,select,.pill.sm,.uchip,.savebox input{height:40px;min-height:40px;border-radius:999px}
+ .savebox input{font-size:16px;padding:0 16px}
+ .chips .uchip button{padding-left:16px}
  .btn,.openb,.chips button,.seg.pills button,.seg.pills label,.pill.sm{padding:0 16px;font-size:14px}
  #shClose{width:40px;padding:0}
  .seg.pal button{height:48px;padding:0 16px}
- .seg.ic button{height:60px}
+ .seg.ic button{height:56px;border-radius:10px}
 }
 @media (max-width:899px){
  body.framed .app{grid-template-rows:minmax(0,1fr) auto}
@@ -270,12 +284,15 @@ body.recfree #recstop{display:none}
    </div></details>
    <details open><summary>Presets</summary><div class="body">
     <div class="chips" id="presets"></div>
-    <div class="setrow"><button class="btn" id="copySet">Copy settings</button><button class="btn" id="pasteSet">Paste settings</button></div>
+    <p class="sub" id="upHead" hidden>Your presets</p>
+    <div class="chips" id="upresets"></div>
+    <div class="setrow"><button class="btn" id="savePreBtn"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Save preset</button><button class="btn" id="copySet">Copy settings</button><button class="btn" id="pasteSet">Paste settings</button></div>
+    <div class="savebox" id="savebox" hidden><input type="text" id="presetName" maxlength="32" placeholder="Name this preset" aria-label="Preset name" autocomplete="off" enterkeyhint="done"><button class="btn pri" id="savePre">Save</button><button class="btn" id="cancelPre">Cancel</button></div>
     <div id="pastebox" hidden>
      <textarea id="pasteTa" rows="4" spellcheck="false" aria-label="Settings code" placeholder="Paste a settings code here"></textarea>
      <div class="setrow"><button class="btn pri" id="applySet">Apply settings</button><button class="btn" id="cancelSet">Close</button></div>
     </div>
-    <p class="hint">Vibe picks a random look. Copy settings gives you a code for your whole setup.</p>
+    <p class="hint">Vibe picks a random look. Save preset keeps the current look under a name in this browser. Copy settings gives you a code you can open anywhere.</p>
    </div></details>
    <details><summary>Frame</summary><div class="body">
     <p class="sub" style="padding-top:0">View</p>
@@ -841,13 +858,14 @@ function syncAll(){
  $$('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',P[s.dataset.k]===b.dataset.v)));
  $$('#dirs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===P.angle));
  $$('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===curPre));
+ $$('#upresets .uchip').forEach(c=>c.classList.toggle('on','u:'+c.dataset.n===curPre));
  ['stagger','animate','audio','srcFill','tInvert','tPost','glass','grainCol'].forEach(k=>$('#c-'+k).checked=!!P[k]);
  $('#flipH').setAttribute('aria-pressed',!!P.flipH);$('#flipV').setAttribute('aria-pressed',!!P.flipV);
  ['tint','seamCol','g1','g2','g3','g4','t1','t2','t3','t4','keyCol','tMono'].forEach(k=>$('#c-'+k).value=P[k]);$('#c-size').value=P.size;$('#c-fps').value=P.fps;
  syncVis();dirty=true;
 }
 function commit(){const s=JSON.stringify(P);if(s===snap)return;hist.push(snap);if(hist.length>100)hist.shift();snap=s;try{localStorage.setItem(KEY,s)}catch(e){}}
-function touched(){curPre=null;$$('#presets button').forEach(b=>b.classList.remove('on'));dirty=true}
+function touched(){curPre=null;$$('#presets button,#upresets .uchip').forEach(b=>b.classList.remove('on'));dirty=true}
 for(const k in SL){
  const r=$('#r-'+k),v=$('#v-'+k);if(!r)continue;
  r.addEventListener('input',()=>{P[k]=+r.value;syncRow(k);if(!/^(g[A-Z]|src|key|grain|fblur|mblur)/.test(k))touched();else dirty=true;if(k==='seam'||k==='loop'||k==='mblur')syncVis();if(k==='angle')$$('#dirs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===P.angle))});
@@ -884,6 +902,48 @@ $('#applySet').addEventListener('click',()=>{let o;try{o=JSON.parse($('#pasteTa'
  if(!o||typeof o!=='object'||Array.isArray(o)){toast('That doesn\'t look like a settings code');return}
  const clean={};for(const k in DEF)if(k in o&&typeof o[k]===typeof DEF[k])clean[k]=o[k];
  P={...DEF,...clean};if(P.source==='camera')P.source='file';curPre=null;$('#pastebox').hidden=true;syncAll();onSource();commit();toast('Settings applied')});
+/* saved presets: the look, without the source, framing or export settings */
+const UKEY='glass-layer-presets',SESSION=['source','view','frame','photo','size','fps','audio','srcZoom','srcRot','srcX','srcY','flipH','flipV','srcFill'];
+let UP=[];try{const a=JSON.parse(localStorage.getItem(UKEY)||'[]');if(Array.isArray(a))UP=a.filter(o=>o&&typeof o.n==='string'&&o.s&&typeof o.s==='object')}catch(e){}
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function saveUP(){try{localStorage.setItem(UKEY,JSON.stringify(UP));return true}catch(e){toast('This browser is not letting the page save presets.');return false}}
+function renderUP(){
+ $('#upHead').hidden=!UP.length;
+ $('#upresets').innerHTML=UP.map((o,i)=>`<span class="uchip" data-n="${esc(o.n)}" data-i="${i}"><button class="un" title="${esc(o.n)}">${esc(o.n)}</button><button class="x" aria-label="Delete ${esc(o.n)}"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></span>`).join('');
+ $$('#upresets .uchip').forEach(c=>c.classList.toggle('on','u:'+c.dataset.n===curPre));
+}
+function applyUP(o){
+ const keep={};SESSION.forEach(k=>keep[k]=P[k]);
+ const clean={};for(const k in DEF)if(k in o.s&&typeof o.s[k]===typeof DEF[k])clean[k]=o.s[k];
+ P={...DEF,...clean,...keep};curPre='u:'+o.n;syncAll();commit();
+}
+let disarm=null;
+$('#upresets').addEventListener('click',e=>{
+ const c=e.target.closest('.uchip');if(!c)return;const o=UP[+c.dataset.i];if(!o)return;
+ const x=e.target.closest('button.x');
+ if(!x){applyUP(o);return}
+ if(x.classList.contains('arm')){clearTimeout(disarm);UP.splice(+c.dataset.i,1);saveUP();if(curPre==='u:'+o.n)curPre=null;renderUP();toast(`Deleted “${o.n}”`);return}
+ $$('#upresets button.x.arm').forEach(b=>{b.classList.remove('arm');b.innerHTML='<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>'});
+ x.classList.add('arm');x.textContent='Delete';clearTimeout(disarm);
+ disarm=setTimeout(()=>{if(x.isConnected){x.classList.remove('arm');x.innerHTML='<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>'}},3000);
+});
+const openSave=()=>{$('#savebox').hidden=false;const i=$('#presetName');i.value='';i.focus()};
+const closeSave=()=>{$('#savebox').hidden=true};
+function doSave(){
+ const n=$('#presetName').value.trim().replace(/\s+/g,' ').slice(0,32);
+ if(!n){toast('Give the preset a name first');$('#presetName').focus();return}
+ const s0={};for(const k in P)if(!SESSION.includes(k))s0[k]=P[k];
+ const at=UP.findIndex(o=>o.n.toLowerCase()===n.toLowerCase());
+ const prev=UP.slice();
+ if(at>=0)UP[at]={n,s:s0};else UP.push({n,s:s0});
+ if(!saveUP()){UP=prev;return}
+ curPre='u:'+n;renderUP();syncAll();closeSave();toast(at>=0?`Updated “${n}”`:`Saved “${n}”`);
+}
+$('#savePreBtn').addEventListener('click',()=>$('#savebox').hidden?openSave():closeSave());
+$('#savePre').addEventListener('click',doSave);
+$('#cancelPre').addEventListener('click',closeSave);
+$('#presetName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doSave()}if(e.key==='Escape')closeSave()});
+renderUP();
 const resetFraming=()=>Object.assign(P,{srcZoom:1,srcRot:0,srcX:0,srcY:0,flipH:false,flipV:false});
 ['flipH','flipV'].forEach(k=>$('#'+k).addEventListener('click',()=>{P[k]=!P[k];syncAll();commit()}));
 $('#fitBtn').addEventListener('click',()=>{resetFraming();syncAll();commit()});
@@ -941,12 +1001,14 @@ const sheetObs=new ResizeObserver(()=>app.style.setProperty('--sheetH',sheet.off
 $('#bVibe').addEventListener('click',()=>applyPreset('*'));
 /* welcome: pick a source; any tap elsewhere closes it */
 let welcomeOn=true;
-function closeWelcome(){if(!welcomeOn)return;welcomeOn=false;$('#welcome').hidden=true}
+const NOTE='glass-layer-note';let noteOn=false;
+try{localStorage.setItem(NOTE+'-t','1');localStorage.removeItem(NOTE+'-t');if(!localStorage.getItem(NOTE)){noteOn=true;$('#wnote').hidden=false}}catch(e){}
+function closeWelcome(){if(!welcomeOn)return;welcomeOn=false;$('#welcome').hidden=true;if(noteOn){noteOn=false;try{localStorage.setItem(NOTE,'1')}catch(e){}}}
 document.addEventListener('pointerdown',e=>{if(welcomeOn&&!e.target.closest('.wcard'))closeWelcome()},true);
 $$('#welcome [data-src]').forEach(b=>b.addEventListener('click',()=>{P.source=b.dataset.src;closeWelcome();syncAll();onSource();commit()}));
 $('#wfile').addEventListener('click',()=>setTimeout(closeWelcome,0));
 addEventListener('keydown',e=>{
- if(e.target.matches('input.val,select'))return;
+ if(e.target.matches('input.val,select,textarea,input[type=text]'))return;
  if(e.key==='\\'&&!e.repeat)cmpOn(true);
  if(e.key==='Escape'){if(welcomeOn)closeWelcome();else if(page)openSheet(null)}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
