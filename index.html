@@ -453,8 +453,8 @@ const SL={scale:['Size',6,400,1],strength:['Refraction',-150,150,1],zoom:['Zoom'
  loop:['Loop',1,20,.5,'s'],drift:['Drift',-8,8,1],flow:['Flow',0,1,.01]};
 
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-let P=saved?{...DEF,...saved}:{...DEF,...PRE['Glass block']};
-let curPre=saved?null:'Glass block';
+let P=saved?{...DEF,...saved}:{...DEF,...PRE['Macid']};
+let curPre=saved?null:'Macid';
 let snap=JSON.stringify(P);const hist=[];
 
 /* ---------- WebGL ---------- */
