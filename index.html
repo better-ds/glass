@@ -87,11 +87,11 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
 .iconb svg{width:12px;height:12px;fill:currentColor}
 .drop{position:absolute;inset:12px;border:1.5px dashed #fff;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.45);font-size:16px;pointer-events:none;z-index:2}
 .recbar{position:absolute;top:max(60px,calc(env(safe-area-inset-top) + 52px));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;background:rgba(17,17,17,.82);border-radius:20px;padding:5px 5px 5px 14px;white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.savecard{position:absolute;top:max(60px,calc(env(safe-area-inset-top) + 52px));left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:8px;min-height:40px;background:rgba(17,17,17,.82);border-radius:999px;padding:4px 4px 4px 16px;white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.savecard span{flex:1}
-.savecard .btn{height:32px;min-height:32px;padding:0 16px}
-.savecard .x{width:32px;height:32px;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.7);display:grid;place-items:center;cursor:pointer}
-.savecard .x svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.savecard{position:absolute;bottom:100%;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:600px;margin:0 auto 4px;display:flex;align-items:center;gap:10px;padding:12px;border-radius:32px;background:var(--pill);color:#fff;white-space:nowrap;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.savecard span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-left:12px;font-size:15px}
+.savecard .pill{background:rgba(0,0,0,.22);-webkit-backdrop-filter:none;backdrop-filter:none}
+.savecard .pill.w{background:#fff;color:#111;padding:0 22px}
+body.framed .savecard .pill:not(.w){background:#5c5c5c}
 .recbar b{width:8px;height:8px;border-radius:50%;background:#ff453a;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{opacity:.35}}
 .recbar .bar2{width:110px;height:2px;background:rgba(255,255,255,.25);position:relative}
@@ -99,7 +99,6 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
 @media (max-width:899px){
  .recbar{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));transform:none;min-height:40px;padding:4px 4px 4px 16px}
  body.recfree .recbar{padding-right:16px}
- .savecard{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));transform:none}
  .recbar .bar2{flex:1;width:auto;min-width:40px}
  .recbar .btn{height:32px;min-height:32px;padding:0 14px}
 }
@@ -140,9 +139,9 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
   <span class="pill sm" id="origChip" hidden>Original</span>
   <label class="otog" title="Show the original image (or hold the \ key)"><span id="otxt" hidden>Original</span><input type="checkbox" id="orig" role="switch" aria-label="Show the original image"></label>
  </div>
- <div class="savecard" id="savecard" role="status" hidden><span id="savetxt">Video ready</span><button class="btn pri" id="saveGo">Save</button><button class="x" id="saveX" aria-label="Dismiss"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></div>
  <div class="recbar" id="recbar" hidden><b></b><span id="rectxt">Recording</span><span class="bar2"><i id="recprog"></i></span><button class="btn pri" id="recstop">Stop and save</button></div>
  <div class="dock" id="dock">
+  <div class="savecard" id="savecard" role="status" hidden><span id="savetxt">Video is ready</span><button class="pill w" id="saveGo">Save</button><button class="pill" id="saveX">Close</button></div>
   <div class="tp" id="tp" hidden>
    <button class="iconb" id="play" aria-label="Play or pause video"><svg viewBox="0 0 12 12" id="playico"><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z"/></svg></button>
    <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Video position">
@@ -418,6 +417,7 @@ const PAL={ironbow:['#000000','#24008f','#8f00a8','#e0301e','#f78a00','#fcd300',
  aurora:['#0b1026','#3a1e78','#1f6f8b','#27c3a6','#c6f2e0','#ff6fb5'],
  night:['#000000','#03260f','#0d6b2a','#45c25e','#c9ffcf']};
 const PRE={
+ 'Macid':{mode:'bars',scale:228,strength:-33,round:.9,aspect:1,stagger:true,wave:0,angle:90,cx:.56,cy:.61,panX:-112.0,panY:-69.3,tex:'ripple',texAmt:.15,texScale:134,blur:0,chroma:.51,light:.08,lightAng:142,shade:0,tint:'#0d6b45',tintAmt:0,seam:0,seamCol:'#e6e3da',seamOp:1,zoom:.07,vary:1,jitter:0,glass:true,therm:'rainbow',tMix:1,tContrast:1.3,tShift:0,tCycles:1.7,tSteps:0,tDetail:.39,tInvert:false,tPost:false},
  'Glass block':{mode:'blocks',scale:170,strength:26,round:.3,tex:'ripple',texAmt:.75,texScale:55,chroma:.2,light:.45,shade:.4,tint:'#0d6b45',tintAmt:.6,seam:9,seamCol:'#e6e3da',seamOp:1},
  'Reeded':{mode:'bars',scale:44,strength:40,round:.6,angle:90,tex:'streaks',texAmt:.12,texScale:120,chroma:.3,light:.35,shade:.35},
  'Fresnel':{mode:'circles',scale:26,strength:34,round:.75,cx:0,cy:1,chroma:.35,light:.5,shade:.3,tint:'#0d6b45',tintAmt:.45,seam:1.5,seamCol:'#06120c',seamOp:.6},
@@ -1056,7 +1056,10 @@ function dlLink(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Downloaded '+name);
 }
 let pendingSave=null;
-function offerSave(f,name){pendingSave={f,name};$('#savetxt').textContent=(/^video/.test(f.type)?'Video':'Photo')+' ready';$('#savecard').hidden=false}
+/* line the card up with the outer edges of Controls and Colour */
+function placeSave(){const c=$('#savecard');if(c.hidden)return;const d=$('#dock').getBoundingClientRect(),a=$('#bControls').getBoundingClientRect(),z=$('#bColour').getBoundingClientRect();if(!a.width)return;c.style.left=Math.round(a.left-d.left)+'px';c.style.right=Math.round(d.right-z.right)+'px';c.style.maxWidth='none'}
+new ResizeObserver(placeSave).observe($('#dock'));
+function offerSave(f,name){pendingSave={f,name};$('#savetxt').textContent=(/^video/.test(f.type)?'Video':'Photo')+' is ready';$('#savecard').hidden=false;placeSave()}
 const hideSave=()=>{pendingSave=null;$('#savecard').hidden=true};
 $('#saveX').addEventListener('click',hideSave);
 $('#saveGo').addEventListener('click',async()=>{
