@@ -77,7 +77,9 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
 .bar .l,.bar .r{display:flex;gap:8px}
 .bar .l{justify-content:flex-end}
 .shutter{width:68px;height:68px;border-radius:50%;border:3px solid #fff;background:transparent;padding:0;cursor:pointer;position:relative;flex:none;box-shadow:0 1px 8px rgba(0,0,0,.2)}
-.shutter::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:transform .12s}
+.shutter{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.shutter::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff;transition:transform .12s,inset .2s,border-radius .2s,background .2s}
+.shutter.rec::after{inset:19px;border-radius:7px;background:#ff453a;transform:none}
 .shutter:active::after{transform:scale(.86)}
 .tp{display:flex;align-items:center;gap:10px;max-width:600px;margin:0 auto 10px;padding:6px 12px 6px 6px;border-radius:22px;background:var(--pill);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .tp .t{color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
@@ -135,7 +137,7 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
   </div>
   <div class="bar">
    <div class="l"><button class="pill" id="bControls" aria-expanded="false" aria-controls="sheet">Controls</button><button class="pill" id="bVibe" title="Shuffle to a random look">Vibe</button></div>
-   <button class="shutter" id="shot" aria-label="Take a photo"></button>
+   <button class="shutter" id="shot" aria-label="Take a photo. Press and hold to record a video" title="Click for a photo, hold to record video"></button>
    <div class="r"><button class="pill" id="bGlass" aria-expanded="false" aria-controls="sheet">Glass</button><button class="pill" id="bColour" aria-expanded="false" aria-controls="sheet">Colour</button></div>
   </div>
  </div>
@@ -167,9 +169,9 @@ details:not([open]) summary::after{transform:rotate(-45deg)}
 .seg.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.m2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg.pal{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg.pal button{height:42px;display:grid;align-content:center;gap:5px;padding:0 8px}
+.seg.pal button{height:42px;display:grid;align-content:center;gap:5px;padding:0 14px}
 .seg.pal button i{display:block;height:4px;border-radius:2px}
-.seg button{border:0;border-radius:10px;background:var(--chip);cursor:pointer;height:34px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.88)}
+.seg button{border:0;border-radius:999px;background:var(--chip);cursor:pointer;height:34px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.88)}
 .seg.ic button{height:56px;display:grid;place-items:center;gap:2px;padding:7px 2px 5px;font-size:12.5px}
 .seg button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3}
 .seg button:hover{filter:brightness(1.15)}
@@ -203,13 +205,13 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:4px}
 .sw input:checked{background:#fff}
 .sw input:checked::before{transform:translateX(14px);background:#212121}
 .dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 16px 6px}
-.dirs button{height:34px;border:0;border-radius:10px;background:var(--chip);cursor:pointer;display:grid;place-items:center}
+.dirs button{height:34px;border:0;border-radius:999px;background:var(--chip);cursor:pointer;display:grid;place-items:center}
 .dirs button svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
 .dirs button[aria-pressed=true]{background:var(--on)}
 .hint{margin:6px 16px 0;color:var(--dim);font-size:13px}
 .erow{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;padding:4px 16px 4px}
 .erow label{display:grid;gap:4px;color:var(--mu)}
-select{height:34px;border:0;border-radius:10px;background:var(--field);padding:0 10px;width:100%;cursor:pointer;color:#fff}
+select{height:34px;border:0;border-radius:999px;background:var(--field);padding:0 14px;width:100%;cursor:pointer;color:#fff}
 select option{color:#111;background:#fff}
 .openrow{padding:8px 16px 0}
 .openrow .btn{width:100%}
@@ -217,6 +219,8 @@ select option{color:#111;background:#fff}
 .setrow{display:flex;gap:8px;padding:12px 16px 0;flex-wrap:wrap}
 #pasteTa{display:block;width:calc(100% - 32px);margin:8px 16px 0;background:var(--field);border:0;border-radius:10px;color:#fff;font:12.5px/1.45 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
 body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacity:.45}
+body.recfree .shutter{pointer-events:auto;opacity:1}
+body.recfree #recstop{display:none}
 @media (pointer:coarse){
  .row{min-height:50px;touch-action:pan-y;grid-template-columns:94px minmax(0,1fr) 58px}
  input[type=range]{height:44px}
@@ -226,7 +230,11 @@ body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacit
  .row.drag input[type=range]::-webkit-slider-thumb{transform:scale(1.18)}
  .row.drag .lab{color:#fff}
  .val,select,#pasteTa{font-size:16px}
- .seg button,.dirs button,.chips button{min-height:40px}
+ .btn,.openb,.chips button,.seg button,.seg.pills label,.dirs button,select,.pill.sm{height:40px;min-height:40px;border-radius:999px}
+ .btn,.openb,.chips button,.seg.pills button,.seg.pills label,.pill.sm{padding:0 16px;font-size:14px}
+ #shClose{width:40px;padding:0}
+ .seg.pal button{height:48px;padding:0 16px}
+ .seg.ic button{height:60px}
 }
 @media (max-width:899px){
  body.framed .app{grid-template-rows:minmax(0,1fr) auto}
@@ -604,7 +612,7 @@ function upload(el){if(!gl)return;gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
 /* ---------- state ---------- */
-let src=null,vid=null,phase=0,last=performance.now(),dirty=true,recording=false,recT0=0,recFinish=null,newFrame=false,cmp=false,seeking=false,AU=null,DL=null;
+let src=null,vid=null,phase=0,last=performance.now(),dirty=true,recording=false,recFree=false,recT0=0,recFinish=null,newFrame=false,cmp=false,seeking=false,AU=null,DL=null;
 const rvfc='requestVideoFrameCallback' in HTMLVideoElement.prototype;
 try{window.claude?.use?.('downloads')?.then(d=>{DL=d}).catch(()=>{})}catch(e){}
 
@@ -724,7 +732,16 @@ function setFrozen(v){camFrozen=v;const b=$('#camFreeze');b.lastChild.textConten
 function freezeFrame(){if(!camVid)return;setFrozen(!camFrozen);toast(camFrozen?'Frozen. Adjust the look, then take the photo.':'Live again')}
 $('#camFreeze').addEventListener('click',freezeFrame);
 $('#camFlip').addEventListener('click',()=>{camFacing=camFacing==='user'?'environment':'user';stopCamera();startCamera()});
-$('#shot').addEventListener('click',()=>{if(recording||!src)return;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)cv.animate([{opacity:.25},{opacity:1}],{duration:240});exportStill(P.photo==='png'?'png':'jpg')});
+const shot=$('#shot');let lpT=null,lpOn=false,lpSkip=false;
+shot.addEventListener('pointerdown',e=>{
+ lpSkip=false;if(recording||!src||e.button>0)return;
+ try{shot.setPointerCapture(e.pointerId)}catch(_){}
+ lpT=setTimeout(()=>{lpT=null;lpOn=true;lpSkip=true;if(navigator.vibrate)navigator.vibrate(12);exportVideo(true)},450);
+});
+const lpEnd=()=>{if(lpT){clearTimeout(lpT);lpT=null}if(lpOn){lpOn=false;if(recFinish)recFinish()}};
+shot.addEventListener('pointerup',lpEnd);shot.addEventListener('pointercancel',lpEnd);
+shot.addEventListener('contextmenu',e=>e.preventDefault());
+$('#shot').addEventListener('click',()=>{if(lpSkip){lpSkip=false;return}if(recording||!src)return;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)cv.animate([{opacity:.25},{opacity:1}],{duration:240});exportStill(P.photo==='png'?'png':'jpg')});
 ['capimg','capvid'].forEach(id=>$('#'+id).addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''}));
 const fmtT=t=>{t=Math.max(0,t||0);return`${t/60|0}:${String(t%60|0).padStart(2,'0')}`};
 function updateSrcInfo(){
@@ -965,7 +982,8 @@ async function exportStill(kind){
  await saveFile(blob,`${baseName()}-${w}x${h}.${kind}`);
 }
 $('#recstop').addEventListener('click',()=>recFinish&&recFinish());
-async function exportVideo(){
+async function exportVideo(free){
+ free=free===true;
  if(recording||!src)return;
  if(!window.MediaRecorder||!cv.captureStream){toast('Video export needs a current Chrome, Edge, Firefox or Safari.');return}
  let aTrack=null;
@@ -974,15 +992,16 @@ async function exportVideo(){
   if(!AU||AU.v!==vid){const C=window.AudioContext||window.webkitAudioContext;const c=AU?AU.c:new C();AU={c,v:vid,d:c.createMediaStreamDestination()};c.createMediaElementSource(vid).connect(AU.d)}
   AU.c.resume();aTrack=AU.d.stream.getAudioTracks()[0]||null}catch(e){aTrack=null}}
  const mime=pickMime(!!aTrack),fps=+P.fps,[w,h]=outDims(P.size);
- recording=true;document.body.classList.add('rec');setRes(w,h);draw();
+ recording=true;recFree=free;document.body.classList.add('rec');if(free){document.body.classList.add('recfree');$('#shot').classList.add('rec')}setRes(w,h);draw();
  const stream=cv.captureStream(fps);if(aTrack)stream.addTrack(aTrack);
  let rec;try{rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:Math.round(clamp(w*h*fps*.16,8e6,80e6))})}
- catch(e){recording=false;document.body.classList.remove('rec');fit();toast('This browser could not start the recorder at that size.');return}
+ catch(e){recording=false;recFree=false;document.body.classList.remove('rec','recfree');$('#shot').classList.remove('rec');fit();toast('This browser could not start the recorder at that size.');return}
  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const stopped=new Promise(r=>rec.onstop=r);
  const ended=new Promise(r=>recFinish=r);
  $('#recbar').hidden=false;
- if(vid&&!isCam()){
+ if(free){if(vid&&!isCam()){vid.muted=!aTrack;if(vid.paused)vid.play().catch(()=>{});setPlayIcon()}recT0=performance.now();rec.start(250)}
+ else if(vid&&!isCam()){
   vid.pause();vid.loop=false;vid.muted=!aTrack;
   const sk=new Promise(r=>vid.addEventListener('seeked',r,{once:true}));vid.currentTime=0;
   await Promise.race([sk,new Promise(r=>setTimeout(r,1500))]);
@@ -992,12 +1011,12 @@ async function exportVideo(){
  await ended;recFinish=null;
  rec.stop();await stopped;
  if(vid&&!isCam()){vid.onended=null;vid.loop=true;vid.muted=true;vid.play().catch(()=>{});setPlayIcon()}
- recording=false;document.body.classList.remove('rec');$('#recbar').hidden=true;fit();
+ recording=false;recFree=false;document.body.classList.remove('rec','recfree');$('#shot').classList.remove('rec');$('#recbar').hidden=true;fit();
  if(!chunks.length){toast('Nothing was recorded.');return}
  const type=mime||chunks[0].type||'video/webm';
  await saveFile(new Blob(chunks,{type}),`${baseName()}-${w}x${h}.${type.includes('mp4')?'mp4':'webm'}`);
 }
-$('#xvid').addEventListener('click',exportVideo);
+$('#xvid').addEventListener('click',()=>exportVideo());
 
 /* ---------- toast + loop ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
@@ -1006,15 +1025,17 @@ function tick(now){
  requestAnimationFrame(tick);
  const dt=Math.min(.1,(now-last)/1000);last=now;
  const vid=V();
- if(recording&&isCam()&&recFinish&&now-recT0>=60000)recFinish();
+ if(recording&&(isCam()||recFree)&&recFinish&&now-recT0>=60000)recFinish();
  if(src&&src.kind==='camera'&&camVid&&camVid.videoWidth&&(camVid.videoWidth!==src.w||camVid.videoHeight!==src.h)){src.w=camVid.videoWidth;src.h=camVid.videoHeight;updateSrcInfo();fit()}
- if(recording&&!vid){const el=(now-recT0)/1000;phase=Math.min(1,el/P.loop);dirty=true;if(el>=P.loop&&recFinish)recFinish()}
+ if(recording&&!vid&&!recFree){const el=(now-recT0)/1000;phase=Math.min(1,el/P.loop);dirty=true;if(el>=P.loop&&recFinish)recFinish()}
  else if(P.animate&&(P.drift!==0||P.flow>0||(isGrad()&&P.gMove+P.gBands+P.gWarp>0))){phase=(phase+dt/P.loop)%1;dirty=true}
  if(vid&&vid.readyState>=2&&!(isCam()&&camFrozen)&&(newFrame||(!rvfc&&!vid.paused))){upload(vid);newFrame=false;dirty=true}
+ if(recording&&recFree)dirty=true;
  if(dirty){draw();dirty=false}
  if(now-uiT>120){uiT=now;
   if(vid&&!isCam()&&!seeking&&vid.duration){const p=vid.currentTime/vid.duration;seek.value=p;seek.style.setProperty('--hi',p*100+'%');$('#time').textContent=`${fmtT(vid.currentTime)} / ${fmtT(vid.duration)}`}
-  if(recording){const lc=isCam(),el=vid&&!lc?vid.currentTime:(now-recT0)/1000,tot=vid&&!lc?vid.duration:lc?60:P.loop;$('#rectxt').textContent=`Recording ${el.toFixed(1)} / ${(+tot).toFixed(1)}s`;$('#recprog').style.width=clamp(el/tot,0,1)*100+'%'}
+  if(recording&&recFree){const el=(now-recT0)/1000;$('#rectxt').textContent=`Recording ${el.toFixed(1)}s · let go to save`;$('#recprog').style.width=clamp(el/60,0,1)*100+'%'}
+  else if(recording){const lc=isCam(),el=vid&&!lc?vid.currentTime:(now-recT0)/1000,tot=vid&&!lc?vid.duration:lc?60:P.loop;$('#rectxt').textContent=`Recording ${el.toFixed(1)} / ${(+tot).toFixed(1)}s`;$('#recprog').style.width=clamp(el/tot,0,1)*100+'%'}
  }
 }
 if(P.source==='camera')P.source='file';
