@@ -48,7 +48,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 <style>
 .stage{position:relative;min-height:0;display:flex;flex-direction:column;background:#000}
 body.framed .stage{background:#212121}
-.cw{flex:1;position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
+.cw{flex:1;position:relative;display:grid;place-items:center;min-height:0;overflow:hidden;touch-action:none}
 body.full .cw{position:absolute;inset:0}
 body.framed .cw{padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 16px 8px}
 #cv{display:block;cursor:grab;touch-action:none;background:#1a1a1a}
@@ -58,10 +58,19 @@ body.circles #cv{cursor:crosshair}
 .topbar>*{pointer-events:auto}
 .tl{display:flex;gap:8px}
 .otog{display:flex;align-items:center;gap:10px;cursor:pointer;color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.5);user-select:none}
-.otog input{-webkit-appearance:none;appearance:none;width:52px;height:30px;border-radius:15px;border:2px solid #fff;background:rgba(0,0,0,.14);position:relative;margin:0;cursor:pointer;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.otog input::before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
-.otog input:checked{background:#fff}
-.otog input:checked::before{transform:translateX(22px);background:#212121}
+.otog input{-webkit-appearance:none;appearance:none;width:58px;height:32px;border-radius:16px;border:0;background:rgba(0,0,0,.16);position:relative;margin:0;cursor:pointer;flex:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .15s}
+.otog input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .15s}
+.otog input:checked{background:rgba(0,0,0,.5)}
+.otog input:checked::before{transform:translateX(26px)}
+#origChip{display:none}
+.mobonly{display:none}
+@media (pointer:coarse){.otog{display:none}#origChip:not([hidden]){display:inline-flex}.mobonly{display:block}}
+.welcome{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(0,0,0,.08);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.wcard{width:min(244px,calc(100% - 48px));padding:14px 10px 10px;border-radius:26px;background:rgba(20,20,20,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;gap:8px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.14)}
+.wcard b{font-weight:500;font-size:14px;padding:2px 0 4px}
+.wrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wcard .pill{height:40px;background:rgba(0,0,0,.3);font-size:13px;width:100%}
+.wcard .pill svg{width:16px;height:16px}
 .dock{position:relative;z-index:3;padding:10px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 body.full .dock{position:absolute;left:0;right:0;bottom:0}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;max-width:600px;margin:0 auto}
@@ -93,6 +102,13 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
   <canvas id="cv" aria-label="Preview of the image seen through the glass layer"></canvas>
   <p class="err" id="err" hidden>This browser could not start WebGL 2, which the glass shader needs. Try a current Chrome, Edge, Firefox or Safari.</p>
   <div class="drop" id="drop" hidden>Drop an image or video</div>
+  <div class="welcome" id="welcome">
+   <div class="wcard" role="dialog" aria-label="Choose a source">
+    <b>Source</b>
+    <div class="wrow"><button class="pill" data-src="camera">Camera</button><button class="pill" data-src="gradient">Gradient</button></div>
+    <label class="pill" for="file" id="wfile"><svg viewBox="0 0 16 16"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2 11v3h12v-3"/></svg>Image or video</label>
+   </div>
+  </div>
   <div class="camfb" id="camfb" hidden>
    <b>Camera</b>
    <p id="camwhy"></p>
@@ -104,9 +120,10 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
  <div class="topbar">
   <div class="tl" id="camtools" hidden>
    <button class="pill sm" id="camFlip" title="Switch between front and back camera"><svg viewBox="0 0 16 16"><path d="M13 6.5A5 5 0 0 0 4 4.5L3 6M3 9.5a5 5 0 0 0 9 2l1-1.5M3 3v3h3M13 13v-3h-3"/></svg>Flip</button>
-   <button class="pill sm" id="camFreeze" title="Keep this frame as a still and carry on editing"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg>Freeze</button>
+   <button class="pill sm" id="camFreeze" aria-pressed="false" title="Pause the live view"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg>Freeze</button>
   </div>
   <span class="sp"></span>
+  <span class="pill sm" id="origChip" hidden>Original</span>
   <label class="otog" title="Show the original image (or hold the \ key)"><span id="otxt" hidden>Original</span><input type="checkbox" id="orig" role="switch" aria-label="Show the original image"></label>
  </div>
  <div class="recbar" id="recbar" hidden><b></b><span id="rectxt">Recording</span><span class="bar2"><i id="recprog"></i></span><button class="btn pri" id="recstop">Stop and save</button></div>
@@ -117,9 +134,9 @@ body.full .dock{position:absolute;left:0;right:0;bottom:0}
    <span class="t" id="time">0:00 / 0:00</span>
   </div>
   <div class="bar">
-   <div class="l"><button class="pill" id="bControls" aria-expanded="false" aria-controls="sheet">Controls</button><button class="pill" id="bVibe" title="Next look">Vibe</button></div>
+   <div class="l"><button class="pill" id="bControls" aria-expanded="false" aria-controls="sheet">Controls</button><button class="pill" id="bVibe" title="Shuffle to a random look">Vibe</button></div>
    <button class="shutter" id="shot" aria-label="Take a photo"></button>
-   <div class="r"><button class="pill" id="bFrame" aria-expanded="false" aria-controls="sheet">Frame</button><button class="pill" id="bReset" title="Back to neutral glass">Reset</button></div>
+   <div class="r"><button class="pill" id="bGlass" aria-expanded="false" aria-controls="sheet">Glass</button><button class="pill" id="bColour" aria-expanded="false" aria-controls="sheet">Colour</button></div>
   </div>
  </div>
  <div class="toast" id="toast" hidden></div>
@@ -225,7 +242,7 @@ body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacit
 }
 </style>
 <aside class="sheet" id="sheet" hidden aria-label="Settings">
- <div class="shead"><b id="shTitle">Controls</b><span class="sp"></span><button class="pill sm" id="undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 16 16"><path d="M5 4 2 7l3 3M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg>Undo</button><button class="pill sm" id="shClose" aria-label="Close settings"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+ <div class="shead"><b id="shTitle">Controls</b><span class="sp"></span><button class="pill sm" id="undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 16 16"><path d="M5 4 2 7l3 3M2.5 7H10a3.5 3.5 0 0 1 0 7H7"/></svg>Undo</button><button class="pill sm" id="resetBtn" title="Back to a neutral look">Reset</button><button class="pill sm" id="shClose" aria-label="Close settings"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
  <div class="scroll" id="scroll">
   <div id="pgControls">
    <details open><summary>Source</summary><div class="body">
@@ -237,7 +254,6 @@ body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacit
      <div data-rows="gSharp,gBands,gWarp,gAngle,gMove"></div>
     </div>
    </div></details>
-
    <details open><summary>Presets</summary><div class="body">
     <div class="chips" id="presets"></div>
     <div class="setrow"><button class="btn" id="copySet">Copy settings</button><button class="btn" id="pasteSet">Paste settings</button></div>
@@ -245,87 +261,10 @@ body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacit
      <textarea id="pasteTa" rows="4" spellcheck="false" aria-label="Settings code" placeholder="Paste a settings code here"></textarea>
      <div class="setrow"><button class="btn pri" id="applySet">Apply settings</button><button class="btn" id="cancelSet">Close</button></div>
     </div>
-    <p class="hint">Vibe steps through these looks in order. Copy settings gives you a code for your whole setup.</p>
+    <p class="hint">Vibe picks a random look. Copy settings gives you a code for your whole setup.</p>
    </div></details>
-
-   <details><summary>Thermal</summary><div class="body">
-    <div class="seg pal" data-k="therm" id="thermseg"></div>
-    <div id="thermbox">
-     <div id="palbar"></div>
-     <div class="swr" id="tmono"><span class="lab">Colour</span><div class="sws"><input type="color" id="c-tMono" aria-label="Mono colour"></div></div>
-     <div class="swr" id="tcustom"><span class="lab">Colours</span><div class="sws"><input type="color" id="c-t1" aria-label="Cold colour"><input type="color" id="c-t2" aria-label="Cool colour"><input type="color" id="c-t3" aria-label="Warm colour"><input type="color" id="c-t4" aria-label="Hot colour"></div></div>
-     <div data-rows="tMix,tContrast,tShift,tCycles,tSteps,tDetail"></div>
-     <label class="sw"><input type="checkbox" id="c-tInvert"> Invert hot and cold</label>
-     <label class="sw"><input type="checkbox" id="c-tPost"> Apply on top of the glass</label>
-     <p class="sub">Background key</p>
-     <div class="seg m3" data-k="keyMode"><button data-v="none">None</button><button data-v="darks">Darks</button><button data-v="lights">Lights</button></div>
-     <div data-rows="keyThr"></div>
-     <p class="hint">Cycles and Shift wrap the palette for the solarised look. The key swaps the darkest or lightest areas for a flat colour.</p>
-    </div>
-   </div></details>
-
-   <details><summary>Pattern</summary><div class="body">
-    <label class="sw"><input type="checkbox" id="c-glass"> Glass layer on</label>
-    <div class="seg m5 ic" data-k="mode">
-     <button data-v="bars"><svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="4" height="14" rx="2"/><rect x="8" y="3" width="4" height="14" rx="2"/><rect x="13.5" y="3" width="4" height="14" rx="2"/></svg>Bars</button>
-     <button data-v="lines"><svg viewBox="0 0 20 20"><path d="M3.5 3v14M7.8 3v14M12.2 3v14M16.5 3v14"/></svg>Lines</button>
-     <button data-v="circles"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.2"/><circle cx="10" cy="10" r="5.2"/><circle cx="10" cy="10" r="8.2"/></svg>Circles</button>
-     <button data-v="dots"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="4.5" r="2"/><circle cx="10" cy="4.5" r="2"/><circle cx="15.5" cy="4.5" r="2"/><circle cx="4.5" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/><circle cx="4.5" cy="15.5" r="2"/><circle cx="10" cy="15.5" r="2"/><circle cx="15.5" cy="15.5" r="2"/></svg>Dots</button>
-     <button data-v="blocks"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>Blocks</button>
-    </div>
-    <div data-rows="scale,strength,zoom,round,aspect,wave,vary,jitter"></div>
-    <label class="sw" id="staggerw"><input type="checkbox" id="c-stagger"> Offset every other row</label>
-   </div></details>
-
-   <details><summary>Direction</summary><div class="body">
-    <div class="dirs" id="dirs"></div>
-    <div data-rows="angle,cx,cy"></div>
-    <p class="hint" id="dirhint"></p>
-   </div></details>
-
-   <details><summary>Texture</summary><div class="body">
-    <div class="seg m3" data-k="tex">
-     <button data-v="none">None</button><button data-v="ripple">Ripple</button><button data-v="frost">Frost</button><button data-v="hammered">Hammered</button><button data-v="streaks">Streaks</button><button data-v="prism">Prism</button>
-    </div>
-    <div data-rows="texAmt,texScale"></div>
-   </div></details>
-
-   <details><summary>Glass</summary><div class="body">
-    <div data-rows="blur,chroma,light,lightAng,shade,tintAmt"></div>
-   </div></details>
-
-   <details><summary>Seams</summary><div class="body">
-    <div data-rows="seam,seamOp"></div>
-   </div></details>
-
-   <details><summary>Motion</summary><div class="body">
-    <label class="sw"><input type="checkbox" id="c-animate"> Animate the glass</label>
-    <div data-rows="loop,drift,flow"></div>
-    <p class="hint">Loops seamlessly: drift moves whole cells per loop, flow circles the texture back to its start, and a gradient source drifts its colours.</p>
-   </div></details>
-
-   <details><summary>Finish</summary><div class="body">
-    <div data-rows="fblur,mblur,mblurAng,grain,grainSize"></div>
-    <label class="sw"><input type="checkbox" id="c-grainCol"> Colour grain</label>
-    <p class="hint">Applied last, over the glass and everything else. Grain moves on video, camera and animated exports.</p>
-   </div></details>
-
-   <details><summary>Export</summary><div class="body">
-    <p class="sub">Photo format, for the round button</p>
-    <div class="seg m2" data-k="photo"><button data-v="jpg">JPG</button><button data-v="png">PNG</button></div>
-    <div class="erow">
-     <label>Size<select id="c-size"></select></label>
-     <label>Frame rate<select id="c-fps"><option value="24">24</option><option value="25">25</option><option value="30">30</option><option value="60">60</option></select></label>
-    </div>
-    <label class="sw" id="audiow"><input type="checkbox" id="c-audio"> Keep the video's sound</label>
-    <div class="openrow"><button class="btn pri" id="xvid">Record video</button></div>
-    <p class="hint" id="xhint"></p>
-   </div></details>
-  </div>
-
-  <div id="pgFrame" hidden>
-   <div class="body">
-    <p class="sub">View</p>
+   <details><summary>Frame</summary><div class="body">
+    <p class="sub" style="padding-top:0">View</p>
     <div class="seg m2" data-k="view"><button data-v="full">Full screen</button><button data-v="framed">Framed</button></div>
     <div id="aspbox">
      <p class="sub">Aspect</p>
@@ -342,6 +281,77 @@ body.rec .sheet,body.rec .bar .pill,body.rec .shutter{pointer-events:none;opacit
     <label class="sw"><input type="checkbox" id="c-srcFill"> Fill the frame when rotated</label>
     <p class="hint">Shift-drag on the image to move it, Shift-scroll to zoom it.</p>
     <p class="hint" id="dims"></p>
+   </div></details>
+   <details><summary>Motion</summary><div class="body">
+    <label class="sw"><input type="checkbox" id="c-animate"> Animate the glass</label>
+    <div data-rows="loop,drift,flow"></div>
+    <p class="hint">Loops seamlessly: drift moves whole cells per loop, flow circles the texture back to its start, and a gradient source drifts its colours.</p>
+   </div></details>
+   <details><summary>Finish</summary><div class="body">
+    <div data-rows="fblur,mblur,mblurAng,grain,grainSize"></div>
+    <label class="sw"><input type="checkbox" id="c-grainCol"> Colour grain</label>
+    <p class="hint">Applied last, over the glass and everything else. Grain moves on video, camera and animated exports.</p>
+   </div></details>
+   <details><summary>Export</summary><div class="body">
+    <p class="sub">Photo format, for the round button</p>
+    <div class="seg m2" data-k="photo"><button data-v="jpg">JPG</button><button data-v="png">PNG</button></div>
+    <div class="erow">
+     <label>Size<select id="c-size"></select></label>
+     <label>Frame rate<select id="c-fps"><option value="24">24</option><option value="25">25</option><option value="30">30</option><option value="60">60</option></select></label>
+    </div>
+    <label class="sw" id="audiow"><input type="checkbox" id="c-audio"> Keep the video's sound</label>
+    <div class="openrow"><button class="btn pri" id="xvid">Record video</button></div>
+    <p class="hint" id="xhint"></p>
+   </div></details>
+  </div>
+
+  <div id="pgGlass" hidden>
+   <div class="body">
+    <label class="sw"><input type="checkbox" id="c-glass"> Glass layer on</label>
+    <div class="seg m5 ic" data-k="mode">
+     <button data-v="bars"><svg viewBox="0 0 20 20"><rect x="2.5" y="3" width="4" height="14" rx="2"/><rect x="8" y="3" width="4" height="14" rx="2"/><rect x="13.5" y="3" width="4" height="14" rx="2"/></svg>Bars</button>
+     <button data-v="lines"><svg viewBox="0 0 20 20"><path d="M3.5 3v14M7.8 3v14M12.2 3v14M16.5 3v14"/></svg>Lines</button>
+     <button data-v="circles"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.2"/><circle cx="10" cy="10" r="5.2"/><circle cx="10" cy="10" r="8.2"/></svg>Circles</button>
+     <button data-v="dots"><svg viewBox="0 0 20 20"><circle cx="4.5" cy="4.5" r="2"/><circle cx="10" cy="4.5" r="2"/><circle cx="15.5" cy="4.5" r="2"/><circle cx="4.5" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="15.5" cy="10" r="2"/><circle cx="4.5" cy="15.5" r="2"/><circle cx="10" cy="15.5" r="2"/><circle cx="15.5" cy="15.5" r="2"/></svg>Dots</button>
+     <button data-v="blocks"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>Blocks</button>
+    </div>
+    <div data-rows="scale,strength,zoom,round,aspect,wave,vary,jitter"></div>
+    <label class="sw" id="staggerw"><input type="checkbox" id="c-stagger"> Offset every other row</label>
+   
+    <div data-rows="blur,chroma,light,lightAng,shade,tintAmt"></div>
+   </div>
+   <details open><summary>Texture</summary><div class="body">
+    <div class="seg m3" data-k="tex">
+     <button data-v="none">None</button><button data-v="ripple">Ripple</button><button data-v="frost">Frost</button><button data-v="hammered">Hammered</button><button data-v="streaks">Streaks</button><button data-v="prism">Prism</button>
+    </div>
+    <div data-rows="texAmt,texScale"></div>
+   </div></details>
+   <details><summary>Seams</summary><div class="body">
+    <div data-rows="seam,seamOp"></div>
+   </div></details>
+   <details><summary>Direction</summary><div class="body">
+    <div class="dirs" id="dirs"></div>
+    <div data-rows="angle,cx,cy"></div>
+    <p class="hint" id="dirhint"></p>
+   </div></details>
+   <p class="hint mobonly">Pinch the image to resize the pattern. Double-tap it to see the original.</p>
+  </div>
+
+  <div id="pgColour" hidden>
+   <div class="body">
+    <div class="seg pal" data-k="therm" id="thermseg"></div>
+    <div id="thermbox">
+     <div id="palbar"></div>
+     <div class="swr" id="tmono"><span class="lab">Colour</span><div class="sws"><input type="color" id="c-tMono" aria-label="Mono colour"></div></div>
+     <div class="swr" id="tcustom"><span class="lab">Colours</span><div class="sws"><input type="color" id="c-t1" aria-label="Cold colour"><input type="color" id="c-t2" aria-label="Cool colour"><input type="color" id="c-t3" aria-label="Warm colour"><input type="color" id="c-t4" aria-label="Hot colour"></div></div>
+     <div data-rows="tMix,tContrast,tShift,tCycles,tSteps,tDetail"></div>
+     <label class="sw"><input type="checkbox" id="c-tInvert"> Invert hot and cold</label>
+     <label class="sw"><input type="checkbox" id="c-tPost"> Apply on top of the glass</label>
+     <p class="sub">Background key</p>
+     <div class="seg m3" data-k="keyMode"><button data-v="none">None</button><button data-v="darks">Darks</button><button data-v="lights">Lights</button></div>
+     <div data-rows="keyThr"></div>
+     <p class="hint">Cycles and Shift wrap the palette for the solarised look. The key swaps the darkest or lightest areas for a flat colour.</p>
+    </div>
    </div>
   </div>
  </div>
@@ -685,7 +695,7 @@ function onSource(){
  else{stopCamera();$('#camfb').hidden=true;if(fileSrc&&src!==fileSrc){src=fileSrc;src.kind==='video'?newFrame=true:upload(src.el)}}
  updateSrcInfo();syncVis();fit();dirty=true;
 }
-function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}camVid=null}
+function stopCamera(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}camVid=null;if(typeof setFrozen==='function'&&camFrozen)setFrozen(false)}
 async function startCamera(){
  $('#camfb').hidden=true;let st;
  try{
@@ -709,13 +719,9 @@ function camFail(e){
   :'The live camera view isn\'t available here. Take a photo or video with your camera and it will open under the glass. For the live view, open the tool from its own web address.';
  $('#camfb').hidden=false;updateSrcInfo();syncVis();
 }
-function freezeFrame(){
- if(!camVid||!camVid.videoWidth)return;
- const c=document.createElement('canvas');c.width=camVid.videoWidth;c.height=camVid.videoHeight;const x=c.getContext('2d');
- if(camFacing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(camVid,0,0);
- stopCamera();if(vid){vid.pause();URL.revokeObjectURL(vid.src);vid=null}
- P.source='file';setSource(c,c.width,c.height,'Camera still','image');syncAll();commit();toast('Frame frozen. Keep editing, then export.');
-}
+let camFrozen=false;
+function setFrozen(v){camFrozen=v;const b=$('#camFreeze');b.lastChild.textContent=v?'Un-freeze':'Freeze';b.setAttribute('aria-pressed',v);if(!v)newFrame=true}
+function freezeFrame(){if(!camVid)return;setFrozen(!camFrozen);toast(camFrozen?'Frozen. Adjust the look, then take the photo.':'Live again')}
 $('#camFreeze').addEventListener('click',freezeFrame);
 $('#camFlip').addEventListener('click',()=>{camFacing=camFacing==='user'?'environment':'user';stopCamera();startCamera()});
 $('#shot').addEventListener('click',()=>{if(recording||!src)return;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)cv.animate([{opacity:.25},{opacity:1}],{duration:240});exportStill(P.photo==='png'?'png':'jpg')});
@@ -727,6 +733,7 @@ function updateSrcInfo(){
 }
 async function load(file){
  if(!file)return;
+ closeWelcome();
  const url=URL.createObjectURL(file);
  if(/^video\//.test(file.type)||/\.(mp4|m4v|mov|webm|ogv)$/i.test(file.name)){
   const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=url;
@@ -857,12 +864,24 @@ $('#applySet').addEventListener('click',()=>{let o;try{o=JSON.parse($('#pasteTa'
 const resetFraming=()=>Object.assign(P,{srcZoom:1,srcRot:0,srcX:0,srcY:0,flipH:false,flipV:false});
 ['flipH','flipV'].forEach(k=>$('#'+k).addEventListener('click',()=>{P[k]=!P[k];syncAll();commit()}));
 $('#fitBtn').addEventListener('click',()=>{resetFraming();syncAll();commit()});
-$('#bReset').addEventListener('click',()=>{const keep={};KEEP.filter(k=>!['animate','loop','drift','flow'].includes(k)).forEach(k=>keep[k]=P[k]);P={...DEF,...keep};curPre=null;syncAll();commit()});
+$('#resetBtn').addEventListener('click',()=>{const keep={};KEEP.filter(k=>!['animate','loop','drift','flow'].includes(k)).forEach(k=>keep[k]=P[k]);P={...DEF,...keep};curPre=null;syncAll();commit()});
 
 /* canvas interaction */
 let drag=null,wheelT=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,photo:e.shiftKey};if(!drag.photo)pmove(e)});
-cv.addEventListener('pointermove',pmove);
+const coarse=matchMedia('(pointer: coarse)').matches,pts=new Map();let pinch=null,tapT=0,tapX=0,tapY=0;
+cw.addEventListener('pointerdown',e=>{
+ if(e.target!==cv&&e.target!==cw)return;
+ pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()});
+ try{cw.setPointerCapture(e.pointerId)}catch(_){}
+ if(pts.size===2){const[a,b]=[...pts.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,s0:P.scale};drag=null;return}
+ if(pts.size>2)return;
+ drag={x:e.clientX,y:e.clientY,photo:e.shiftKey};if(!drag.photo&&!coarse)pmove(e);
+});
+cw.addEventListener('pointermove',e=>{
+ const q=pts.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
+ if(pinch){if(pts.size>=2){const[a,b]=[...pts.values()];P.scale=Math.round(clamp(pinch.s0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0,6,400));syncRow('scale');touched()}return}
+ pmove(e);
+});
 function pmove(e){
  if(!drag)return;const r=cv.getBoundingClientRect();
  if(drag.photo){P.srcX=clamp(P.srcX+(e.clientX-drag.x)/r.width,-1,1);P.srcY=clamp(P.srcY+(e.clientY-drag.y)/r.height,-1,1);drag.x=e.clientX;drag.y=e.clientY;syncRow('srcX');syncRow('srcY');dirty=true;return}
@@ -870,28 +889,43 @@ function pmove(e){
  else{const k=(cv.width/r.width)/(Math.min(cv.width,cv.height)/1000);P.panX+=(e.clientX-drag.x)*k;P.panY+=(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY}
  touched();
 }
-const pend=()=>{if(drag){drag=null;commit()}};cv.addEventListener('pointerup',pend);cv.addEventListener('pointercancel',pend);
+const pend=()=>{if(drag){drag=null;commit()}};
+function pup(e){
+ const q=pts.get(e.pointerId);pts.delete(e.pointerId);
+ if(pinch){if(pts.size<2){pinch=null;commit()}drag=null;return}
+ if(coarse&&q&&e.type==='pointerup'){const now=performance.now();
+  if(Math.hypot(e.clientX-q.x0,e.clientY-q.y0)<10&&now-q.t<300){
+   if(now-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<40){tapT=0;cmpOn(!cmp)}else{tapT=now;tapX=e.clientX;tapY=e.clientY}}}
+ pend();
+}
+cw.addEventListener('pointerup',pup);cw.addEventListener('pointercancel',pup);
 cv.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey){const d=e.deltaY||e.deltaX;P.srcZoom=+clamp(P.srcZoom*Math.exp(-d*.0015),.5,5).toFixed(3);syncRow('srcZoom');dirty=true;clearTimeout(wheelT);wheelT=setTimeout(commit,300);return}P.scale=Math.round(clamp(P.scale*Math.exp(-e.deltaY*.0015),6,400));syncRow('scale');touched();clearTimeout(wheelT);wheelT=setTimeout(commit,300)},{passive:false});
-const cmpOn=v=>{cmp=v;$('#orig').checked=v;$('#otxt').hidden=!v;dirty=true};
+const cmpOn=v=>{cmp=v;$('#orig').checked=v;$('#otxt').hidden=!v;$('#origChip').hidden=!v;dirty=true};
 $('#orig').addEventListener('change',e=>cmpOn(e.target.checked));
 /* bottom bar + settings sheet */
 let page=null;const sheet=$('#sheet'),app=$('#app');
 function openSheet(p){
  page=p&&page!==p?p:null;sheet.hidden=!page;document.body.classList.toggle('sheet-open',!!page);
- $('#pgControls').hidden=page!=='controls';$('#pgFrame').hidden=page!=='frame';$('#shTitle').textContent=page==='frame'?'Frame':'Controls';$('#undo').hidden=page!=='controls';
- $('#bControls').setAttribute('aria-expanded',page==='controls');$('#bFrame').setAttribute('aria-expanded',page==='frame');
+ ['controls','glass','colour'].forEach(k=>{$('#pg'+k[0].toUpperCase()+k.slice(1)).hidden=page!==k;$('#b'+k[0].toUpperCase()+k.slice(1)).setAttribute('aria-expanded',page===k)});
+ $('#shTitle').textContent={controls:'Controls',glass:'Glass',colour:'Colour'}[page]||'';
  if(page)$('#scroll').scrollTop=0;requestAnimationFrame(fit);
 }
 $('#bControls').addEventListener('click',()=>openSheet('controls'));
-$('#bFrame').addEventListener('click',()=>openSheet('frame'));
+$('#bGlass').addEventListener('click',()=>openSheet('glass'));
+$('#bColour').addEventListener('click',()=>openSheet('colour'));
 $('#shClose').addEventListener('click',()=>openSheet(null));
 const sheetObs=new ResizeObserver(()=>app.style.setProperty('--sheetH',sheet.offsetHeight+'px'));sheetObs.observe(sheet);
-const VIBES=Object.keys(PRE);
-$('#bVibe').addEventListener('click',()=>{const n=VIBES[(VIBES.indexOf(curPre)+1)%VIBES.length];applyPreset(n);toast(n)});
+$('#bVibe').addEventListener('click',()=>applyPreset('*'));
+/* welcome: pick a source; any tap elsewhere closes it */
+let welcomeOn=true;
+function closeWelcome(){if(!welcomeOn)return;welcomeOn=false;$('#welcome').hidden=true}
+document.addEventListener('pointerdown',e=>{if(welcomeOn&&!e.target.closest('.wcard'))closeWelcome()},true);
+$$('#welcome [data-src]').forEach(b=>b.addEventListener('click',()=>{P.source=b.dataset.src;closeWelcome();syncAll();onSource();commit()}));
+$('#wfile').addEventListener('click',()=>setTimeout(closeWelcome,0));
 addEventListener('keydown',e=>{
  if(e.target.matches('input.val,select'))return;
  if(e.key==='\\'&&!e.repeat)cmpOn(true);
- if(e.key==='Escape'&&page)openSheet(null);
+ if(e.key==='Escape'){if(welcomeOn)closeWelcome();else if(page)openSheet(null)}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
 });
 addEventListener('keyup',e=>{if(e.key==='\\')cmpOn(false)});
@@ -976,7 +1010,7 @@ function tick(now){
  if(src&&src.kind==='camera'&&camVid&&camVid.videoWidth&&(camVid.videoWidth!==src.w||camVid.videoHeight!==src.h)){src.w=camVid.videoWidth;src.h=camVid.videoHeight;updateSrcInfo();fit()}
  if(recording&&!vid){const el=(now-recT0)/1000;phase=Math.min(1,el/P.loop);dirty=true;if(el>=P.loop&&recFinish)recFinish()}
  else if(P.animate&&(P.drift!==0||P.flow>0||(isGrad()&&P.gMove+P.gBands+P.gWarp>0))){phase=(phase+dt/P.loop)%1;dirty=true}
- if(vid&&vid.readyState>=2&&(newFrame||(!rvfc&&!vid.paused))){upload(vid);newFrame=false;dirty=true}
+ if(vid&&vid.readyState>=2&&!(isCam()&&camFrozen)&&(newFrame||(!rvfc&&!vid.paused))){upload(vid);newFrame=false;dirty=true}
  if(dirty){draw();dirty=false}
  if(now-uiT>120){uiT=now;
   if(vid&&!isCam()&&!seeking&&vid.duration){const p=vid.currentTime/vid.duration;seek.value=p;seek.style.setProperty('--hi',p*100+'%');$('#time').textContent=`${fmtT(vid.currentTime)} / ${fmtT(vid.duration)}`}
